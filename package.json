@@ -1,0 +1,15 @@
+{
+  "name": "together",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.mjs",
+    "build": "node build.mjs",
+    "lint": "node --check app.js && node --check sw.js && node --check server.mjs && node --check build.mjs",
+    "start": "node server.mjs",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

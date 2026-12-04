@@ -1,0 +1,716 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Together — Calendario compartido para parejas</title>
+    <meta
+      name="description"
+      content="Calendario compartido, recuerdos, mensajes y lista de deseos para parejas."
+    />
+    <meta property="og:title" content="Together — Calendario compartido para parejas" />
+    <meta
+      property="og:description"
+      content="Calendario compartido, recuerdos, mensajes y lista de deseos para parejas."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#06080A" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Together" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./pwa-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- Splash while Firebase Auth initializes -->
+    <div id="auth-splash" class="splash-screen">
+      <h1 class="brand-gradient splash-title">Together</h1>
+      <p class="splash-sub">Cargando…</p>
+    </div>
+
+    <!-- Login Screen -->
+    <main id="login-screen" class="login-screen hidden">
+      <div class="login-box">
+        <div class="login-header">
+          <h1 class="brand-gradient login-title">Together</h1>
+          <p class="login-sub">Calendario compartido para parejas</p>
+        </div>
+
+        <form id="login-form" class="login-form">
+          <label for="login-email" class="sr-only">Correo electrónico</label>
+          <input
+            id="login-email"
+            type="email"
+            autocomplete="email"
+            placeholder="Correo electrónico"
+            required
+            class="field-input"
+          />
+
+          <label for="login-password" class="sr-only">Contraseña</label>
+          <input
+            id="login-password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Contraseña"
+            required
+            class="field-input"
+          />
+
+          <button id="login-submit" type="submit" class="btn btn-primary btn-block">
+            Ingresar
+          </button>
+
+          <p id="login-error" role="alert" class="form-error hidden"></p>
+        </form>
+
+        <button id="forgot-btn" type="button" class="link-btn">
+          ¿Olvidaste tu contraseña?
+        </button>
+        <button id="repair-cache-btn" type="button" class="link-btn hidden">
+          Reparar caché y recargar
+        </button>
+      </div>
+    </main>
+
+    <!-- Biometric Lock -->
+    <div id="biometric-lock" class="bio-screen hidden">
+      <div class="bio-card">
+        <h2 class="bio-title">Verificación de seguridad</h2>
+        <div class="bio-icon-wrap" data-ico="fingerprint" data-ico-size="44"></div>
+        <p class="bio-desc">Desbloquea con tu huella o rostro</p>
+        <p id="bio-error" role="alert" class="form-error hidden"></p>
+        <div class="bio-actions">
+          <button id="bio-unlock-btn" type="button" class="btn btn-primary btn-block">
+            Desbloquear
+          </button>
+          <button id="bio-signout-btn" type="button" class="btn btn-outline btn-block">
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main App Shell -->
+    <div id="app-shell" class="ambient-halo app-shell hidden">
+      <div class="app-container">
+        <header class="app-header">
+          <div class="header-user">
+            <button
+              id="avatar-btn"
+              type="button"
+              title="Cambiar foto de perfil"
+              aria-label="Cambiar foto de perfil"
+              class="avatar-btn"
+            ></button>
+            <div class="header-user-meta">
+              <div id="header-name" class="header-name"></div>
+              <div id="offline-pill" class="offline-pill hidden">
+                <span data-ico="wifiOff" data-ico-size="12"></span>
+                <span>Sin conexión</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <button
+              id="install-btn"
+              type="button"
+              title="Instalar app"
+              aria-label="Instalar app"
+              class="icon-pill-btn hidden"
+            >
+              <span class="accent-me-text" data-ico="download" data-ico-size="16"></span>
+              <span class="hide-xs">Instalar</span>
+            </button>
+
+            <button
+              id="reminders-btn"
+              type="button"
+              title="Recordatorios"
+              aria-label="Recordatorios"
+              class="icon-btn"
+            >
+              <span data-ico="bell" data-ico-size="18"></span>
+              <span id="reminders-badge" class="badge hidden"></span>
+            </button>
+
+            <button
+              id="settings-btn"
+              type="button"
+              title="Configuración"
+              aria-label="Configuración"
+              class="icon-btn"
+            >
+              <span data-ico="settings" data-ico-size="18"></span>
+            </button>
+
+            <button
+              id="signout-btn"
+              type="button"
+              title="Cerrar sesión"
+              aria-label="Cerrar sesión"
+              class="icon-btn"
+            >
+              <span data-ico="logOut" data-ico-size="18"></span>
+            </button>
+          </div>
+        </header>
+
+        <input id="avatar-input" type="file" accept="image/*" hidden />
+
+        <!-- Tab 1: Calendar -->
+        <section id="month-view" class="tab-view active" aria-label="Calendario mensual">
+          <div class="cal-header">
+            <h2 id="month-title" class="section-title capitalize"></h2>
+            <div class="cal-nav">
+              <button id="today-btn" type="button" class="today-btn hidden">Hoy</button>
+              <button id="prev-month-btn" type="button" aria-label="Mes anterior" class="nav-arrow-btn">
+                <span data-ico="chevronLeft" data-ico-size="20"></span>
+              </button>
+              <button id="next-month-btn" type="button" aria-label="Mes siguiente" class="nav-arrow-btn">
+                <span data-ico="chevronRight" data-ico-size="20"></span>
+              </button>
+            </div>
+          </div>
+
+          <div class="legend">
+            <div class="legend-item">
+              <span class="dot dot-me"></span>
+              <span id="legend-me">Tú (yo)</span>
+            </div>
+            <div class="legend-item">
+              <span class="dot dot-other"></span>
+              <span id="legend-other">Tu pareja</span>
+            </div>
+          </div>
+
+          <div id="calendar-wrap">
+            <div class="weekdays-grid">
+              <div>Dom</div>
+              <div>Lun</div>
+              <div>Mar</div>
+              <div>Mié</div>
+              <div>Jue</div>
+              <div>Vie</div>
+              <div>Sáb</div>
+            </div>
+            <div id="calendar-grid" class="calendar-grid"></div>
+          </div>
+        </section>
+
+        <!-- Tab 2: Feed ("Recuerdos") -->
+        <section id="feed-view" class="tab-view" aria-label="Recuerdos">
+          <div class="feed-topbar">
+            <h2 class="section-title">Recuerdos</h2>
+            <div class="segmented" role="group" aria-label="Agrupar recuerdos">
+              <button id="feed-grp-month" type="button" class="seg-btn active">Por mes</button>
+              <button id="feed-grp-year" type="button" class="seg-btn">Por año</button>
+            </div>
+          </div>
+
+          <div class="feed-filters">
+            <div class="search-box">
+              <span class="search-ico" data-ico="search" data-ico-size="16"></span>
+              <input
+                id="feed-search"
+                type="search"
+                placeholder="Buscar recuerdos, notas o fechas…"
+                aria-label="Buscar recuerdos"
+                class="search-input"
+              />
+              <button id="feed-search-clear" type="button" aria-label="Limpiar búsqueda" class="search-clear hidden">
+                <span data-ico="x" data-ico-size="16"></span>
+              </button>
+            </div>
+
+            <div class="segmented-3" role="group" aria-label="Filtrar por autor">
+              <button type="button" class="seg3-btn active" data-author="all">Todos</button>
+              <button type="button" class="seg3-btn" data-author="me">Míos</button>
+              <button type="button" class="seg3-btn" data-author="other">Pareja</button>
+            </div>
+          </div>
+
+          <div id="feed-content"></div>
+        </section>
+
+        <!-- Tab 3: Home ("Juntos") -->
+        <section id="home-view" class="tab-view" aria-label="Juntos">
+          <h2 class="section-title mb-5">Juntos</h2>
+          <div class="home-layout">
+            <div class="home-col-left">
+              <div id="days-card" class="card"></div>
+              <div id="countdowns-card" class="card"></div>
+            </div>
+            <div class="home-col-right">
+              <div id="messages-card" class="card"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 4: Wishlist ("Deseos") -->
+        <section id="wish-view" class="tab-view" aria-label="Por hacer juntos">
+          <h2 class="section-title mb-5">Por hacer juntos</h2>
+          <div class="wish-layout">
+            <div class="card wish-form-card">
+              <input
+                id="wish-input"
+                type="text"
+                maxlength="80"
+                placeholder="Un lugar, una película, un viaje…"
+                aria-label="Nuevo deseo"
+                class="field-input field-input-sm"
+              />
+              <div id="wish-cats" class="chip-row"></div>
+              <button id="wish-add-btn" type="button" class="btn btn-primary btn-block mt-4">
+                <span data-ico="plus" data-ico-size="16"></span>
+                <span>Agregar a la lista</span>
+              </button>
+            </div>
+            <div id="wish-list" class="wish-list-col"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Fixed Bottom Navigation -->
+      <nav id="bottom-nav" class="bottom-nav" aria-label="Navegación principal">
+        <div class="bottom-nav-inner">
+          <button type="button" class="nav-item active" data-view="month-view">
+            <span data-ico="calendarDays" data-ico-size="20"></span>
+            <span class="nav-label">Calendario</span>
+          </button>
+          <button type="button" class="nav-item" data-view="feed-view">
+            <span data-ico="layoutGrid" data-ico-size="20"></span>
+            <span class="nav-label">Recuerdos</span>
+            <span id="feed-badge" class="nav-badge hidden"></span>
+          </button>
+          <button type="button" class="nav-item" data-view="home-view">
+            <span data-ico="heart" data-ico-size="20"></span>
+            <span class="nav-label">Juntos</span>
+            <span id="msg-badge" class="nav-badge hidden"></span>
+          </button>
+          <button type="button" class="nav-item" data-view="wish-view">
+            <span data-ico="star" data-ico-size="20"></span>
+            <span class="nav-label">Deseos</span>
+          </button>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Day Modal -->
+    <div id="day-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Eventos del día">
+      <div class="modal-sheet">
+        <div class="sheet-handle"></div>
+        <div class="modal-head">
+          <h2 id="day-modal-title" class="modal-title capitalize"></h2>
+          <button id="close-day-btn" type="button" aria-label="Cerrar" class="close-btn">
+            <span data-ico="x" data-ico-size="20"></span>
+          </button>
+        </div>
+        <button id="new-day-event-btn" type="button" class="btn btn-primary btn-block mb-4">
+          <span data-ico="plus" data-ico-size="18"></span>
+          <span>Nuevo evento</span>
+        </button>
+        <div id="day-events-list" class="stack-3"></div>
+      </div>
+    </div>
+
+    <!-- Event Create/Edit Modal -->
+    <div id="event-overlay" class="modal-backdrop z-55 hidden" role="dialog" aria-modal="true" aria-label="Evento">
+      <div class="modal-sheet">
+        <div class="sheet-handle"></div>
+        <div class="modal-head">
+          <h2 id="event-modal-title" class="modal-title">Nuevo evento</h2>
+          <button id="cancel-event-x" type="button" aria-label="Cerrar" class="close-btn">
+            <span data-ico="x" data-ico-size="20"></span>
+          </button>
+        </div>
+
+        <form id="event-form" class="stack-4">
+          <div class="field-group">
+            <label for="ev-title" class="field-label">Título *</label>
+            <input id="ev-title" type="text" placeholder="¿Qué evento?" class="field-input field-input-sm" />
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Tipos (puedes elegir varios)</span>
+            <button id="ev-types-trigger" type="button" class="type-trigger">
+              <span id="ev-types-icon" class="type-trigger-ico"></span>
+              <span id="ev-types-label" class="type-trigger-text">Evento</span>
+              <span data-ico="chevronRight" data-ico-size="18" class="muted-text"></span>
+            </button>
+            <p id="ev-repeat-hint" class="repeat-hint hidden"></p>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Icono (opcional)</span>
+            <div id="ev-icon-grid" class="icon-picker-grid"></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field-group">
+              <label for="ev-date" class="field-label">Fecha *</label>
+              <input id="ev-date" type="date" class="field-input field-input-sm" />
+            </div>
+            <div class="field-group">
+              <label for="ev-time" class="field-label">Hora (opcional)</label>
+              <input id="ev-time" type="time" class="field-input field-input-sm" />
+            </div>
+          </div>
+
+          <label class="check-row">
+            <input id="ev-countdown" type="checkbox" class="checkbox" />
+            <span class="check-label">
+              <span style="color: #D29922" data-ico="hourglass" data-ico-size="15"></span>
+              <span>Mostrar cuenta regresiva en «Juntos»</span>
+            </span>
+          </label>
+
+          <div class="field-group">
+            <label for="ev-notes" class="field-label">Notas (opcional)</label>
+            <textarea id="ev-notes" rows="3" placeholder="Agrega detalles…" class="field-textarea"></textarea>
+          </div>
+
+          <div class="field-group">
+            <span class="field-label">Fotos y videos (opcional)</span>
+            <button id="ev-upload-btn" type="button" class="upload-zone">
+              <span data-ico="upload" data-ico-size="18"></span>
+              <span>Toca para agregar fotos o videos</span>
+            </button>
+            <input id="ev-file-input" type="file" accept="image/*,video/*" multiple hidden />
+            <div id="ev-proc-wrap" class="proc-wrap hidden">
+              <div class="proc-label">Procesando archivos…</div>
+              <div class="progress-track"><div id="ev-proc-bar" class="progress-fill"></div></div>
+            </div>
+            <div id="ev-pending-media" class="pending-media-grid"></div>
+          </div>
+
+          <div class="grid-2 mt-2">
+            <button id="cancel-event-btn" type="button" class="btn btn-outline">Cancelar</button>
+            <button id="save-event-btn" type="submit" class="btn btn-primary">Guardar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Type Select Sheet -->
+    <div id="type-sheet" class="modal-backdrop bottom-only z-70 hidden" role="dialog" aria-modal="true" aria-label="Tipos de evento">
+      <div class="bottom-sheet">
+        <div class="sheet-handle visible"></div>
+        <div class="modal-head-tight">
+          <h3 class="sheet-title">Tipos de evento</h3>
+          <button id="close-type-sheet" type="button" aria-label="Cerrar" class="round-close-btn">
+            <span data-ico="x" data-ico-size="18"></span>
+          </button>
+        </div>
+        <p class="sheet-sub">Puedes elegir más de uno.</p>
+        <div id="type-sheet-list" class="stack-2"></div>
+        <button id="done-type-sheet" type="button" class="btn btn-primary btn-block mt-5">Listo</button>
+      </div>
+    </div>
+
+    <!-- Type Create Sheet -->
+    <div id="type-create-sheet" class="modal-backdrop bottom-only z-75 hidden" role="dialog" aria-modal="true" aria-label="Nuevo tipo de evento">
+      <div class="bottom-sheet">
+        <div class="sheet-handle visible"></div>
+        <div class="modal-head-tight mb-4">
+          <h3 class="sheet-title">Nuevo tipo</h3>
+          <button id="close-type-create" type="button" aria-label="Cerrar" class="round-close-btn">
+            <span data-ico="x" data-ico-size="18"></span>
+          </button>
+        </div>
+        <input
+          id="tc-name"
+          type="text"
+          maxlength="30"
+          placeholder="Ej. Salida semanal, Pago de renta"
+          class="field-input"
+        />
+        <div class="micro-heading mt-5">Icono</div>
+        <div id="tc-icons" class="tc-icon-grid"></div>
+
+        <div class="micro-heading mt-5">Se repite</div>
+        <div id="tc-units" class="segmented-5"></div>
+
+        <div id="tc-every-wrap" class="mt-4">
+          <div class="micro-heading">Cada</div>
+          <div class="stepper">
+            <button id="tc-minus" type="button" aria-label="Menos" class="stepper-btn">
+              <span data-ico="minus" data-ico-size="18"></span>
+            </button>
+            <div class="tabular-nums">
+              <span id="tc-every-val" class="stepper-val">1</span>
+              <span id="tc-every-unit" class="stepper-unit">año</span>
+            </div>
+            <button id="tc-plus" type="button" aria-label="Más" class="stepper-btn">
+              <span data-ico="plus" data-ico-size="18"></span>
+            </button>
+          </div>
+        </div>
+
+        <p id="tc-summary" class="tc-summary"></p>
+        <button id="tc-save-btn" type="button" class="btn btn-primary btn-block mt-5">Crear tipo</button>
+      </div>
+    </div>
+
+    <!-- Reminders Modal -->
+    <div id="reminders-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Recordatorios">
+      <div class="modal-sheet max-w-lg">
+        <div class="sheet-handle"></div>
+        <div class="modal-head">
+          <h2 class="modal-title">Recordatorios</h2>
+          <button id="close-reminders-btn" type="button" aria-label="Cerrar" class="close-btn">
+            <span data-ico="x" data-ico-size="20"></span>
+          </button>
+        </div>
+        <div id="reminders-body"></div>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-overlay" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Configuración">
+      <div class="modal-sheet max-w-lg">
+        <div class="sheet-handle"></div>
+        <div class="modal-head">
+          <h2 class="modal-title">Configuración</h2>
+          <button id="close-settings-btn" type="button" aria-label="Cerrar" class="close-btn">
+            <span data-ico="x" data-ico-size="20"></span>
+          </button>
+        </div>
+        <div id="settings-body" class="settings-sections"></div>
+      </div>
+    </div>
+
+    <!-- Photo Picker Sheet for Share -->
+    <div id="photo-sheet" class="modal-backdrop bottom-only z-65 hidden" role="dialog" aria-modal="true" aria-label="Compartir recuerdo">
+      <div class="bottom-sheet">
+        <div class="sheet-handle visible"></div>
+        <div class="modal-head-tight">
+          <h3 class="sheet-title">Compartir recuerdo</h3>
+          <button id="close-photo-sheet" type="button" aria-label="Cerrar" class="round-close-btn">
+            <span data-ico="x" data-ico-size="18"></span>
+          </button>
+        </div>
+        <p class="sheet-sub">
+          Toca las fotos o videos que quieres compartir. Las fotos se envían como tarjeta; los videos, como video.
+        </p>
+        <div id="photo-sheet-grid" class="photo-pick-grid"></div>
+        <button id="photo-share-selected" type="button" class="btn btn-primary btn-block" disabled>
+          Selecciona fotos o videos
+        </button>
+        <button id="photo-share-all" type="button" class="btn btn-outline-accent btn-block mt-2">
+          Compartir todas
+        </button>
+      </div>
+    </div>
+
+    <!-- Share Mode Sheet -->
+    <div id="share-mode-sheet" class="modal-backdrop bottom-only z-70 hidden" role="dialog" aria-modal="true" aria-label="¿Cómo compartir?">
+      <div class="bottom-sheet">
+        <div class="sheet-handle visible"></div>
+        <div class="modal-head-tight mb-4">
+          <h3 class="sheet-title">¿Cómo compartir?</h3>
+          <button id="close-share-mode" type="button" aria-label="Cerrar" class="round-close-btn">
+            <span data-ico="x" data-ico-size="18"></span>
+          </button>
+        </div>
+        <div class="stack-2">
+          <button type="button" class="share-option" data-share-mode="share">
+            <span class="share-opt-ico" style="color: #58A6FF" data-ico="share2" data-ico-size="20"></span>
+            <span class="share-opt-text">
+              <strong>Compartir imagen</strong>
+              <span>Tarjeta polaroid o video, por cualquier app</span>
+            </span>
+          </button>
+          <button type="button" class="share-option" data-share-mode="save">
+            <span class="share-opt-ico" style="color: #3FB950" data-ico="save" data-ico-size="20"></span>
+            <span class="share-opt-text">
+              <strong>Guardar en el teléfono</strong>
+              <span>Descarga la tarjeta o el video</span>
+            </span>
+          </button>
+          <button type="button" class="share-option" data-share-mode="link">
+            <span class="share-opt-ico" style="color: #D2A8FF" data-ico="link2" data-ico-size="20"></span>
+            <span class="share-opt-text">
+              <strong>Compartir como texto y enlace</strong>
+              <span>Título, fecha y notas, con enlace a la app</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lightbox -->
+    <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Visor de recuerdos">
+      <div class="lb-topbar" data-lb-keep="true">
+        <button id="lb-close" type="button" aria-label="Cerrar visor" class="lb-circle-btn">
+          <span data-ico="x" data-ico-size="20"></span>
+        </button>
+        <span id="lb-loading" class="lb-loading hidden">Cargando…</span>
+        <button id="lb-share" type="button" aria-label="Compartir archivo" class="lb-circle-btn">
+          <span data-ico="share2" data-ico-size="18"></span>
+        </button>
+      </div>
+
+      <button id="lb-prev" type="button" data-lb-keep="true" aria-label="Anterior" class="lb-arrow lb-arrow-left hidden">
+        <span data-ico="chevronLeft" data-ico-size="22"></span>
+      </button>
+      <button id="lb-next" type="button" data-lb-keep="true" aria-label="Siguiente" class="lb-arrow lb-arrow-right hidden">
+        <span data-ico="chevronRight" data-ico-size="22"></span>
+      </button>
+
+      <img id="lb-img" alt="" class="lb-img hidden" />
+
+      <div id="lb-video-wrap" class="lb-video-wrap hidden">
+        <video id="lb-video" playsinline preload="metadata" class="lb-video"></video>
+        <button id="lb-big-play" type="button" data-lb-keep="true" aria-label="Reproducir" class="lb-big-play">
+          <span data-ico="play" data-ico-size="30"></span>
+        </button>
+        <div class="lb-controls" data-lb-keep="true">
+          <button id="lb-play-btn" type="button" aria-label="Reproducir" class="lb-ctrl-btn">
+            <span data-ico="play" data-ico-size="18"></span>
+          </button>
+          <span id="lb-cur-time" class="lb-time tabular-nums">0:00</span>
+          <input id="lb-scrub" type="range" min="0" max="1000" value="0" aria-label="Posición del video" class="lb-scrub" />
+          <span id="lb-dur-time" class="lb-time tabular-nums">0:00</span>
+          <button id="lb-mute-btn" type="button" aria-label="Silenciar" class="lb-ctrl-btn">
+            <span data-ico="volume2" data-ico-size="18"></span>
+          </button>
+        </div>
+      </div>
+
+      <div id="lb-dots" data-lb-keep="true" class="lb-dots hidden"></div>
+    </div>
+
+    <!-- Custom Alert / Confirm Dialog -->
+    <div id="app-dialog" class="dialog-backdrop hidden" role="alertdialog" aria-modal="true">
+      <div class="dialog-card">
+        <div id="dialog-icon" class="dialog-icon"></div>
+        <p id="dialog-message" class="dialog-message"></p>
+        <input
+          id="dialog-word"
+          type="text"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+          class="dialog-word hidden"
+        />
+        <div class="dialog-actions">
+          <button id="dialog-cancel" type="button" class="btn btn-outline hidden">Cancelar</button>
+          <button id="dialog-ok" type="button" class="btn btn-primary">Aceptar</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" role="status" aria-live="polite" class="toast hidden"></div>
+
+    <script>
+      (function () {
+        var host = location.hostname || '';
+        var isDevPreview = host.indexOf('ais-dev-') === 0 || host === 'localhost' || host === '127.0.0.1';
+        window.__togetherIsDevPreview = isDevPreview;
+
+        window.repairTogetherCache = function () {
+          var reload = function () { location.reload(); };
+          var tasks = [];
+          try {
+            if ('serviceWorker' in navigator) {
+              tasks.push(
+                navigator.serviceWorker.getRegistrations().then(function (regs) {
+                  return Promise.all(regs.map(function (r) { return r.unregister(); }));
+                })
+              );
+            }
+          } catch (e) {}
+          try {
+            if ('caches' in window) {
+              tasks.push(
+                caches.keys().then(function (keys) {
+                  return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+                })
+              );
+            }
+          } catch (e) {}
+          Promise.all(tasks).then(reload, reload);
+          setTimeout(reload, 3000);
+        };
+
+        var repairBtn = document.getElementById('repair-cache-btn');
+        if (repairBtn) repairBtn.addEventListener('click', window.repairTogetherCache);
+
+        if (isDevPreview && 'serviceWorker' in navigator) {
+          var hadCtrl = Boolean(navigator.serviceWorker.controller);
+          Promise.all([
+            navigator.serviceWorker.getRegistrations().then(function (rs) {
+              return Promise.all(rs.map(function (r) { return r.unregister(); }));
+            }),
+            'caches' in window
+              ? caches.keys().then(function (ks) {
+                  return Promise.all(ks.map(function (k) { return caches.delete(k); }));
+                })
+              : Promise.resolve(),
+          ]).then(function () {
+            try {
+              if (hadCtrl && !sessionStorage.getItem('together_sw_cleared')) {
+                sessionStorage.setItem('together_sw_cleared', '1');
+                location.reload();
+              }
+            } catch (e) {}
+          }).catch(function () {});
+        }
+
+        try {
+          if (!localStorage.getItem('together_last_session')) {
+            var sp = document.getElementById('auth-splash');
+            var lg = document.getElementById('login-screen');
+            if (sp) sp.classList.add('hidden');
+            if (lg) lg.classList.remove('hidden');
+          }
+        } catch (e) {}
+
+        var bootErrs = [];
+        window.addEventListener('error', function (e) {
+          if (window.__togetherBooted) return;
+          var t = e.target;
+          if (t && t !== window && t.tagName) {
+            bootErrs.push('No se pudo cargar ' + (t.src || t.href || t.tagName));
+          } else if (e.message) {
+            bootErrs.push(e.message);
+          }
+        }, true);
+        window.addEventListener('unhandledrejection', function (e) {
+          if (window.__togetherBooted) return;
+          var r = e.reason;
+          bootErrs.push(r && r.message ? r.message : String(r || 'Error de inicio'));
+        });
+
+        setTimeout(function () {
+          if (window.__togetherBooted) return;
+          var sp = document.getElementById('auth-splash');
+          var lg = document.getElementById('login-screen');
+          var errEl = document.getElementById('login-error');
+          if (sp) sp.classList.add('hidden');
+          if (lg) lg.classList.remove('hidden');
+          if (errEl) {
+            errEl.textContent = 'La aplicación tardó en iniciar' + (bootErrs.length ? ': ' + bootErrs[bootErrs.length - 1] : '.') + ' Prueba limpiar la caché.';
+            errEl.classList.remove('hidden');
+          }
+          if (repairBtn) repairBtn.classList.remove('hidden');
+        }, 4500);
+      })();
+    </script>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

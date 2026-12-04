@@ -1,0 +1,6 @@
+{
+  "name": "Together",
+  "description": "Calendario compartido, recuerdos, mensajes y lista de deseos para parejas.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

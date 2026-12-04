@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="g1" cx="25%" cy="25%" r="65%">
+      <stop offset="0%" stop-color="#3FB950" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#06080A" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g2" cx="75%" cy="75%" r="65%">
+      <stop offset="0%" stop-color="#F85149" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#06080A" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3FB950"/>
+      <stop offset="100%" stop-color="#F85149"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#06080A"/>
+  <rect width="512" height="512" rx="112" fill="url(#g1)"/>
+  <rect width="512" height="512" rx="112" fill="url(#g2)"/>
+  <rect x="96" y="108" width="320" height="304" rx="44" fill="#0F1117" stroke="url(#brandGrad)" stroke-width="18"/>
+  <line x1="172" y1="78" x2="172" y2="138" stroke="#3FB950" stroke-width="20" stroke-linecap="round"/>
+  <line x1="340" y1="78" x2="340" y2="138" stroke="#F85149" stroke-width="20" stroke-linecap="round"/>
+  <line x1="96" y1="184" x2="416" y2="184" stroke="#30363D" stroke-width="12"/>
+  <path d="M256 352 C256 352 178 300 178 248 C178 220 200 202 224 202 C240 202 251 212 256 222 C261 212 272 202 288 202 C312 202 334 220 334 248 C334 300 256 352 256 352 Z" fill="url(#brandGrad)"/>
+</svg>
