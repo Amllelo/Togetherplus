@@ -1,4 +1,4 @@
-const CACHE_NAME = 'together-static-v2';
+const CACHE_NAME = 'together-static-v3';
 const CORE = ['./index.html', './styles.css', './app.js', './firebase-bundle.js'];
 const EXTRA = [
   './',
